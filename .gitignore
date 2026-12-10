@@ -1,0 +1,16 @@
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependências / Ambiente (caso adicione ferramentas locais no futuro)
+node_modules/
+.env
+.env.local
+*.log
