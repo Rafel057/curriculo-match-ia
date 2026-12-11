@@ -11,7 +11,7 @@
   }
 
   const STORAGE_KEYS = {
-    theme: 'curriculo_match_theme',
+    theme: 'curriculo_match_theme_v2',
     geminiKey: 'curriculo_match_gemini_key',
     geminiModel: 'curriculo_match_gemini_model'
   };
@@ -141,7 +141,7 @@
      Tema Claro / Escuro
      ======================================================================== */
   function applyTheme(theme) {
-    const resolved = theme === 'dark' ? 'dark' : 'light';
+    const resolved = theme === 'light' ? 'light' : 'dark';
     dom.html.setAttribute('data-theme', resolved);
     if (dom.themeMeta) {
       dom.themeMeta.setAttribute('content', resolved === 'dark' ? '#111215' : '#F8F9FA');
@@ -160,10 +160,10 @@
     } catch (_) {
       saved = null;
     }
-    if (saved === 'dark') {
-      applyTheme('dark');
-    } else {
+    if (saved === 'light') {
       applyTheme('light');
+    } else {
+      applyTheme('dark');
     }
   }
 

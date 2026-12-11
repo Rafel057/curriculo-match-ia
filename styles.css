@@ -1,13 +1,14 @@
 /* ==========================================================================
    Currículo Match — Editorial Utility Stylesheet
-   Light-first default + Matte Dark Theme | Inter + IBM Plex Mono
+   Matte Dark Theme Default + Light Theme | Inter + IBM Plex Mono
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Light Theme Palette (Default) */
+  /* Light Theme Palette */
   --bg-body: #F8F9FA;
   --bg-surface: #FFFFFF;
   --bg-surface-subtle: #F1F5F9;
@@ -55,7 +56,9 @@
   --transition: 140ms ease;
 }
 
+/* Matte Dark Theme Palette (Default) */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-body: #111215;
   --bg-surface: #181A1F;
   --bg-surface-subtle: #20232A;
@@ -244,7 +247,7 @@ a:focus-visible {
   transform: rotate(180deg);
 }
 
-/* Theme Icon Swap: Light default shows Moon (switch to dark); Dark shows Sun */
+/* Theme Icon Swap: Dark default shows Sun (switch to light); Light shows Moon */
 .icon-sun {
   display: none;
 }
