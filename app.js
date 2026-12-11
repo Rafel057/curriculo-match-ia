@@ -1,5 +1,5 @@
 /**
- * Currículo Match IA — Controlador da Interface & Integração Gemini Opcional
+ * Currículo Match — Controlador da interface e integração opcional com Gemini
  */
 (function () {
   'use strict';
@@ -141,10 +141,10 @@
      Tema Claro / Escuro
      ======================================================================== */
   function applyTheme(theme) {
-    const resolved = theme === 'light' ? 'light' : 'dark';
+    const resolved = theme === 'dark' ? 'dark' : 'light';
     dom.html.setAttribute('data-theme', resolved);
     if (dom.themeMeta) {
-      dom.themeMeta.setAttribute('content', resolved === 'light' ? '#f8fafc' : '#090e1a');
+      dom.themeMeta.setAttribute('content', resolved === 'dark' ? '#111215' : '#F8F9FA');
     }
     try {
       localStorage.setItem(STORAGE_KEYS.theme, resolved);
@@ -160,12 +160,10 @@
     } catch (_) {
       saved = null;
     }
-    if (saved === 'light' || saved === 'dark') {
-      applyTheme(saved);
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      applyTheme('light');
-    } else {
+    if (saved === 'dark') {
       applyTheme('dark');
+    } else {
+      applyTheme('light');
     }
   }
 
@@ -186,12 +184,12 @@
     const cfg = getGeminiConfig();
     if (cfg.apiKey) {
       dom.geminiStatusDot.className = 'status-dot status-connected';
-      dom.geminiStatusLabel.textContent = 'Gemini Conectado';
+      dom.geminiStatusLabel.textContent = 'Gemini ativo';
       dom.geminiApiKeyInput.value = cfg.apiKey;
       dom.geminiModelSelect.value = cfg.model;
     } else {
       dom.geminiStatusDot.className = 'status-dot status-local';
-      dom.geminiStatusLabel.textContent = 'IA Gemini (Opcional)';
+      dom.geminiStatusLabel.textContent = 'Modo API Gemini';
       dom.geminiApiKeyInput.value = '';
     }
   }
@@ -229,7 +227,7 @@
       dom.resumeInput.value = content;
       clearActivePreset();
       updateWordCounters();
-      showToast('Currículo "' + file.name + '" carregado com sucesso!', 'success');
+      showToast('Currículo "' + file.name + '" carregado.', 'success');
     };
     reader.onerror = function () {
       showToast('Não foi possível ler o arquivo selecionado.', 'error');
@@ -261,7 +259,7 @@
     });
 
     runAnalysis({ scrollToResults: true });
-    showToast('Exemplo "' + preset.label + '" analisado!', 'success');
+    showToast('Exemplo "' + preset.label + '" carregado.', 'success');
   }
 
   /* ========================================================================
@@ -302,9 +300,9 @@
 
     if (!skills || skills.length === 0) {
       const emptyMessages = {
-        matched: 'Nenhuma competência do dicionário foi encontrada simultaneamente na vaga e no currículo.',
-        missing: 'Nenhuma lacuna técnica detectada — ótima cobertura!',
-        extra: 'Nenhum diferencial extra além dos requisitos pedidos na vaga.'
+        matched: 'Nenhuma competência do dicionário apareceu nos dois textos.',
+        missing: 'Nenhuma lacuna técnica detectada.',
+        extra: 'Nenhuma competência adicional fora dos requisitos da vaga.'
       };
       container.appendChild(createEl('span', 'empty-pill-msg', emptyMessages[mode] || 'Nenhum item.'));
       return;
@@ -322,8 +320,7 @@
       }
 
       const pill = createEl('span', pillClass);
-      const prefix = mode === 'matched' ? '✓ ' : mode === 'missing' ? '! ' : '+ ';
-      pill.appendChild(document.createTextNode(prefix + skill.name));
+      pill.appendChild(document.createTextNode(skill.name));
 
       if (mode === 'missing' && skill.weight >= 2.5) {
         pill.appendChild(createEl('span', 'pill-tag', 'Prioridade'));
@@ -383,7 +380,7 @@
     const fragment = document.createDocumentFragment();
     items.forEach(function (item) {
       const ok = Boolean(checks[item.key]);
-      const chip = createEl('span', 'signal-chip ' + (ok ? 'ok' : 'miss'), (ok ? '✓ ' : '✕ ') + item.label);
+      const chip = createEl('span', 'signal-chip ' + (ok ? 'ok' : 'miss'), item.label);
       fragment.appendChild(chip);
     });
     dom.atsSignalsList.appendChild(fragment);
@@ -446,7 +443,7 @@
     dom.resultsSection.hidden = false;
 
     const cfg = getGeminiConfig();
-    dom.resultEngineBadge.textContent = cfg.apiKey ? 'Motor ATS Local + Gemini IA' : 'Motor ATS Local';
+    dom.resultEngineBadge.textContent = cfg.apiKey ? 'Análise local + Gemini' : 'Análise local';
     dom.resultEngineBadge.classList.toggle('hybrid', Boolean(cfg.apiKey));
     dom.resultTimestamp.textContent = 'Analisado em ' + new Date(result.timestamp).toLocaleTimeString('pt-BR', {
       hour: '2-digit',
@@ -504,7 +501,7 @@
 
     if (insights.resumo) {
       const summaryBox = createEl('div', 'gemini-box');
-      summaryBox.appendChild(createEl('h4', '', 'Avaliação do Especialista IA'));
+      summaryBox.appendChild(createEl('h4', '', 'Avaliação geral'));
       summaryBox.appendChild(createEl('p', '', insights.resumo));
       dom.geminiResultsBody.appendChild(summaryBox);
     }
@@ -513,7 +510,7 @@
 
     if (Array.isArray(insights.pontosFortes) && insights.pontosFortes.length) {
       const box = createEl('div', 'gemini-box');
-      box.appendChild(createEl('h4', '', 'Pontos Fortes em Destaque'));
+      box.appendChild(createEl('h4', '', 'Pontos fortes'));
       const ul = createEl('ul');
       insights.pontosFortes.forEach(function (item) {
         ul.appendChild(createEl('li', '', item));
@@ -524,7 +521,7 @@
 
     if (Array.isArray(insights.sugestoesReescrita) && insights.sugestoesReescrita.length) {
       const box = createEl('div', 'gemini-box');
-      box.appendChild(createEl('h4', '', 'Sugestões de Reescrita para o Currículo'));
+      box.appendChild(createEl('h4', '', 'Sugestões de reescrita'));
       const ul = createEl('ul');
       insights.sugestoesReescrita.forEach(function (item) {
         ul.appendChild(createEl('li', '', item));
@@ -539,7 +536,7 @@
 
     if (insights.estrategiaEntrevista) {
       const stratBox = createEl('div', 'gemini-box');
-      stratBox.appendChild(createEl('h4', '', 'Estratégia Recomendada para Entrevista'));
+      stratBox.appendChild(createEl('h4', '', 'Estratégia para entrevista'));
       stratBox.appendChild(createEl('p', '', insights.estrategiaEntrevista));
       dom.geminiResultsBody.appendChild(stratBox);
     }
@@ -547,9 +544,9 @@
 
   function renderGeminiFallback(errorMsg) {
     dom.geminiResultsCard.hidden = false;
-    dom.geminiCallStatus.textContent = 'Fallback Local';
-    dom.geminiModelUsed.textContent = 'O motor ATS local permanece 100% ativo abaixo.';
-    dom.resultEngineBadge.textContent = 'Motor ATS Local (Fallback)';
+    dom.geminiCallStatus.textContent = 'Fallback local';
+    dom.geminiModelUsed.textContent = 'A análise local continua exibida normalmente.';
+    dom.resultEngineBadge.textContent = 'Análise local (fallback)';
     dom.resultEngineBadge.classList.remove('hybrid');
     clearNode(dom.geminiResultsBody);
 
@@ -557,7 +554,7 @@
       createEl(
         'div',
         'gemini-fallback',
-        'Não foi possível obter o complemento do Google Gemini (' + errorMsg + '). Todos os resultados do Motor ATS Local continuam disponíveis normalmente.'
+        'Não foi possível obter a resposta do Google Gemini (' + errorMsg + '). Os resultados da análise local continuam disponíveis abaixo.'
       )
     );
   }
@@ -654,7 +651,7 @@
     const resumeText = dom.resumeInput.value.trim();
 
     if (!jobText || !resumeText) {
-      showToast('Preencha a Descrição da Vaga e o Seu Currículo (ou teste um exemplo acima).', 'error');
+      showToast('Preencha a descrição da vaga e o currículo (ou carregue um exemplo acima).', 'error');
       if (!jobText) dom.jobInput.focus();
       else dom.resumeInput.focus();
       return;
@@ -703,7 +700,7 @@
         document.execCommand('copy');
         document.body.removeChild(helper);
       }
-      showToast('Relatório copiado para a área de transferência!', 'success');
+      showToast('Relatório copiado para a área de transferência.', 'success');
     } catch (_) {
       showToast('Não foi possível copiar automaticamente. Use Exportar .txt.', 'error');
     }
@@ -724,7 +721,7 @@
     document.body.removeChild(link);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 
-    showToast('Relatório .txt baixado com sucesso!', 'success');
+    showToast('Relatório .txt exportado.', 'success');
   }
 
   /* ========================================================================
@@ -767,7 +764,7 @@
 
       refreshGeminiStatusUI();
       toggleGeminiDrawer(false);
-      showToast('Chave salva apenas nesta sessão! Próxima análise usará Gemini + Motor Local.', 'success');
+      showToast('Chave salva para esta sessão. A análise usará Gemini junto ao motor local.', 'success');
 
       if (state.lastResult) {
         runAnalysis({ scrollToResults: false });
@@ -784,11 +781,11 @@
       refreshGeminiStatusUI();
       dom.geminiResultsCard.hidden = true;
       if (state.lastResult) {
-        dom.resultEngineBadge.textContent = 'Motor ATS Local';
+        dom.resultEngineBadge.textContent = 'Análise local';
         dom.resultEngineBadge.classList.remove('hybrid');
       }
       toggleGeminiDrawer(false);
-      showToast('Chave removida. Operando 100% no Motor ATS Local.', 'success');
+      showToast('Chave removida. Usando apenas análise local.', 'success');
     });
 
     // Presets
